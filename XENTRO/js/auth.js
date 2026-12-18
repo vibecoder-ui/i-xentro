@@ -3,11 +3,16 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, up
 import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 export async function register(email, password, displayName) {
+  const cleanName = displayName.trim();
   const credential = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
-  await updateProfile(credential.user, { displayName });
+  await updateProfile(credential.user, { displayName: cleanName });
   await setDoc(doc(db, "users", credential.user.uid), {
     uid: credential.user.uid, email: credential.user.email.toLowerCase(),
-    displayName, createdAt: serverTimestamp()
+    displayName: cleanName, createdAt: serverTimestamp()
+  });
+  await setDoc(doc(db, "publicProfiles", credential.user.uid), {
+    uid: credential.user.uid, displayName: cleanName,
+    searchName: cleanName.toLowerCase(), createdAt: serverTimestamp()
   });
   return credential.user;
 }

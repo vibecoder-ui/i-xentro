@@ -1,0 +1,14 @@
+{
+  "name": "Xentro by Nottin",
+  "short_name": "Xentro",
+  "description": "Private one-to-one messaging by Nottin.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "orientation": "portrait",
+  "icons": [
+    {"src":"./assets/icons/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./assets/icons/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

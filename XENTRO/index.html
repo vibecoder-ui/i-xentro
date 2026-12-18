@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="Xentro by Nottin - private one-to-one messaging.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/xentro-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
+  <title>Xentro</title>
+</head>
+<body>
+  <main class="app-shell">
+    <section id="authView" class="auth-view">
+      <div class="brand-mark" aria-label="Xentro logo"><img src="./assets/icons/xentro-mark.svg" alt="Xentro X logo"></div>
+      <p class="eyebrow">NOTTIN PRESENTS</p>
+      <h1>Private conversations.<br><span>Simply connected.</span></h1>
+      <p class="muted auth-intro">A private space for one-to-one conversations.</p>
+      <div class="auth-card">
+        <div class="tabs">
+          <button class="tab active" id="loginTab" type="button">Log in</button>
+          <button class="tab" id="signupTab" type="button">Create account</button>
+        </div>
+        <form id="authForm">
+          <label id="nameLabel" class="hidden" for="displayName">Display name</label>
+          <input id="displayName" class="hidden" type="text" maxlength="40" placeholder="Your display name" autocomplete="name">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="current-password" required>
+          <button class="primary-btn full" id="authSubmit" type="submit">Log in</button>
+          <p id="authMessage" class="form-message" role="status"></p>
+        </form>
+      </div>
+      <p class="tiny muted">Use a password you don't use on other websites.</p>
+    </section>
+    <section id="chatView" class="chat-view hidden">
+      <header class="topbar">
+        <div><p class="eyebrow">NOTTIN</p><h1>XENTRO</h1></div>
+        <button class="avatar self-avatar" id="profileButton" type="button" aria-label="Account menu">U</button>
+      </header>
+      <section id="inboxPanel" class="panel">
+        <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="userSearch" type="search" placeholder="Find someone by email" autocomplete="off"></div>
+        <div id="searchResults" class="search-results hidden"></div>
+        <div class="section-heading"><h2>Your conversations</h2><span class="muted" id="chatCount"></span></div>
+        <div id="conversationList" class="conversation-list"><div class="empty-state"><div class="empty-icon">✉</div><h3>No conversations yet</h3><p>Search for someone above to start a private chat.</p></div></div>
+      </section>
+      <section id="conversationPanel" class="conversation-panel hidden">
+        <header class="conversation-header">
+          <button id="backButton" class="icon-btn" type="button" aria-label="Back to conversations">‹</button>
+          <div class="avatar" id="conversationAvatar">?</div>
+          <div class="person-heading"><h2 id="conversationName">Conversation</h2><p id="conversationStatus" class="muted">Private chat</p></div>
+        </header>
+        <div id="messages" class="messages"><div class="empty-state"><p>Start the conversation.</p></div></div>
+        <form id="messageForm" class="composer"><input id="messageInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" required><button class="send-btn" type="submit" aria-label="Send message">↑</button></form>
+      </section>
+    </section>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+  <dialog id="profileDialog" class="profile-dialog">
+    <div class="dialog-head"><h2>Your account</h2><button id="closeProfile" class="icon-btn" type="button">×</button></div>
+    <p id="profileEmail" class="muted"></p>
+    <label for="profileName">Display name</label><input id="profileName" type="text" maxlength="40" placeholder="Your name">
+    <button id="saveProfile" class="primary-btn full" type="button">Save name</button>
+    <button id="logoutButton" class="secondary-btn full" type="button">Log out</button>
+    <p class="tiny muted">Never share your password or verification codes with anyone.</p>
+  </dialog>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

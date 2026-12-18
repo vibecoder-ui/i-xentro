@@ -46,7 +46,7 @@ jobs:
       - name: Install Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init XENTRO com.nottin.xentro --web-dir=www
           npx cap add android
 

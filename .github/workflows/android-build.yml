@@ -7,6 +7,7 @@ on:
     paths:
       - "XENTRO-by-NOTTIN.zip"
       - "firebase-config.js"
+      - "xentro-profile.js"
       - ".github/workflows/android-build.yml"
 
 permissions:
@@ -45,6 +46,16 @@ jobs:
           cp -R "$APP_DIR"/. www/
           mkdir -p www/js
           cp firebase-config.js www/js/firebase.js
+          cp xentro-profile.js www/js/profile.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          html = p.read_text()
+          tag = '<script type="module" src="./js/profile.js"></script>'
+          if tag not in html:
+              html = html.replace('</body>', f'  {tag}\\n</body>')
+          p.write_text(html)
+          PY
 
       - name: Install Capacitor
         run: |

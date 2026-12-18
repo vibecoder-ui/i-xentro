@@ -19,7 +19,7 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'photoURL'])
         && request.resource.data.uid == userId
         && request.resource.data.email is string
         && request.resource.data.displayName is string
@@ -28,10 +28,13 @@ service cloud.firestore {
 
       allow update: if signedIn()
         && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL'])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
-        && request.resource.data.displayName.size() <= 40;
+        && request.resource.data.displayName.size() <= 40
+        && (!('photoURL' in request.resource.data)
+          || (request.resource.data.photoURL is string
+            && request.resource.data.photoURL.size() <= 120000));
 
       allow delete: if signedIn() && request.auth.uid == userId;
     }

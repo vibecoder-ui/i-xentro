@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "XENTRO-by-NOTTIN.zip"
+      - "firebase-config.js"
       - ".github/workflows/android-build.yml"
 
 permissions:
@@ -42,6 +43,8 @@ jobs:
           fi
           APP_DIR="$(dirname "$INDEX_FILE")"
           cp -R "$APP_DIR"/. www/
+          mkdir -p www/js
+          cp firebase-config.js www/js/firebase.js
 
       - name: Install Capacitor
         run: |

@@ -93,9 +93,9 @@ function renderConversations() {
 function openConversation(id, person) {
   currentConversation = id;
   $("inboxPanel").classList.add("hidden"); $("conversationPanel").classList.remove("hidden");
-  $("conversationName").textContent = person.displayName || person.email || "Conversation";
-  $("conversationAvatar").textContent = (person.displayName || person.email || "?")[0].toUpperCase();
-  $("conversationStatus").textContent = person.email || "Private conversation";
+  $("conversationName").textContent = person.displayName || "Conversation";
+  $("conversationAvatar").textContent = (person.displayName || "?")[0].toUpperCase();
+  $("conversationStatus").textContent = "Private conversation";
   if (stopMessages) stopMessages();
   stopMessages = listenMessages(id, snapshot => {
     const box = $("messages"); box.innerHTML = "";
@@ -133,14 +133,13 @@ $("userSearch").addEventListener("input", () => {
 async function runSearch() {
   const term = $("userSearch").value.trim(), results = $("searchResults");
   if (!term) { results.classList.add("hidden"); results.innerHTML = ""; return; }
-  if (!term.includes("@")) { results.classList.remove("hidden"); results.textContent = "Enter the person's full email address."; return; }
-  results.classList.remove("hidden"); results.textContent = "Searching…";
+  results.classList.remove("hidden"); results.textContent = "Searching exact display name…";
   try {
     const users = await findUsers(term); results.innerHTML = "";
-    if (!users.length) { results.textContent = "No account found with that email."; return; }
+    if (!users.length) { results.textContent = "No account found with that display name."; return; }
     users.forEach(user => {
       const b = document.createElement("button"); b.className = "search-result";
-      const name = document.createElement("strong"); name.textContent = user.displayName || user.email;
+      const name = document.createElement("strong"); name.textContent = user.displayName || "Xentro user";
       const hint = document.createElement("small"); hint.textContent = "Start chat";
       b.append(name, hint);
       b.addEventListener("click", async () => {
@@ -162,6 +161,9 @@ $("saveProfile").addEventListener("click", async () => {
   try {
     await updateProfile(auth.currentUser, { displayName: name });
     await setDoc(doc(db, "users", auth.currentUser.uid), { displayName: name }, { merge: true });
+    await setDoc(doc(db, "publicProfiles", auth.currentUser.uid), {
+      uid: auth.currentUser.uid, displayName: name, searchName: name.toLowerCase()
+    }, { merge: true });
     $("profileDialog").close(); toast("Profile updated."); startInbox();
   } catch (error) { toast(showError(error)); }
 });

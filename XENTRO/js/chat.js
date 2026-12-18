@@ -6,10 +6,10 @@ import {
 
 export function conversationId(uidA, uidB) { return [uidA, uidB].sort().join("_"); }
 
-export async function findUsers(email) {
-  const normalized = email.trim().toLowerCase();
-  if (!normalized || normalized === auth.currentUser.email.toLowerCase()) return [];
-  const q = query(collection(db, "users"), where("email", "==", normalized), limit(5));
+export async function findUsers(displayName) {
+  const normalized = displayName.trim().toLowerCase();
+  if (!normalized) return [];
+  const q = query(collection(db, "publicProfiles"), where("searchName", "==", normalized), limit(5));
   const snap = await getDocs(q);
   return snap.docs.map(d => d.data()).filter(u => u.uid !== auth.currentUser.uid);
 }
@@ -24,7 +24,7 @@ export async function ensureConversation(otherUser) {
       participants: [me.uid, otherUser.uid].sort(),
       participantNames: {
         [me.uid]: me.displayName || me.email,
-        [otherUser.uid]: otherUser.displayName || otherUser.email
+        [otherUser.uid]: otherUser.displayName || "Xentro user"
       },
       createdAt: serverTimestamp(), lastMessage: "", updatedAt: serverTimestamp()
     });
@@ -54,6 +54,6 @@ export async function sendMessage(conversation, body) {
   }, { merge: true });
 }
 export async function getOtherUser(uid) {
-  const snap = await getDoc(doc(db, "users", uid));
-  return snap.exists() ? snap.data() : { uid, displayName: "Unknown user", email: "" };
+  const snap = await getDoc(doc(db, "publicProfiles", uid));
+  return snap.exists() ? snap.data() : { uid, displayName: "Xentro user" };
 }

@@ -25,3 +25,12 @@ Deploy the `XENTRO/` directory to an HTTPS static host such as Netlify. Open the
 - Basic installable PWA support.
 
 Messages are not end-to-end encrypted. Browser push notifications are not implemented yet. A secure server-side sender (for example, Firebase Cloud Functions) is needed for reliable push notifications.
+
+
+## Required phone verification
+- Enable Email/Password and Phone under Firebase Authentication > Sign-in method.
+- Add the deployed HTTPS domain under Authentication > Settings > Authorized domains.
+- Enter phone numbers with the international country code, for example +2348012345678.
+- Firebase sends an SMS verification code. SMS quotas, availability and billing depend on the Firebase project and region.
+- Phone numbers are kept in each user's private users/{uid} document, not in searchable public profiles.
+- Accounts without a linked phone must complete phone verification before using chat.

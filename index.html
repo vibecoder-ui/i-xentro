@@ -27,11 +27,22 @@
           <input id="displayName" class="hidden" type="text" maxlength="40" placeholder="Your display name" autocomplete="name">
           <label for="email">Email address</label>
           <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <label id="phoneLabel" class="hidden" for="phoneNumber">Phone number (include country code)</label>
+          <input id="phoneNumber" class="hidden" type="tel" inputmode="tel" placeholder="+2348012345678" autocomplete="tel">
           <label for="password">Password</label>
           <input id="password" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="current-password" required>
           <button class="primary-btn full" id="authSubmit" type="submit">Log in</button>
           <p id="authMessage" class="form-message" role="status"></p>
         </form>
+        <section id="phoneVerifyPanel" class="hidden" aria-live="polite">
+          <h2>Verify your phone</h2><p class="muted">Enter the SMS code sent to your phone number.</p>
+          <div id="recaptcha-container"></div>
+          <button class="primary-btn full" id="sendPhoneCode" type="button">Send verification code</button>
+          <label for="phoneCode">SMS verification code</label><input id="phoneCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+          <button class="primary-btn full" id="verifyPhoneCode" type="button">Verify phone number</button>
+          <p id="phoneMessage" class="form-message" role="status"></p>
+          <button class="secondary-btn full" id="cancelPhoneVerify" type="button">Log out</button>
+        </section>
       </div>
       <p class="tiny muted">Use a password you don't use on other websites.</p>
     </section>

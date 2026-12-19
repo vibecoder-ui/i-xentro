@@ -1,49 +1,57 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function isConversationParticipant(conversationId) {
+    function signedIn() { return request.auth != null; }
+    function isParticipant(conversationId) {
       return signedIn()
         && exists(/databases/$(database)/documents/conversations/$(conversationId))
         && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
 
+    // Private account records: users can read and change only their own email/profile record.
     match /users/{userId} {
-      // The current client searches users by email and fetches the other
-      // participant's profile, so authenticated users can read user profiles.
-      // This also exposes registered email addresses to signed-in users.
-      allow read: if signedIn();
-
+      allow read: if signedIn() && request.auth.uid == userId;
       allow create: if signedIn()
         && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'photoURL'])
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'pendingPhone'])
         && request.resource.data.uid == userId
         && request.resource.data.email is string
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
         && request.resource.data.displayName.size() <= 40;
-
       allow update: if signedIn()
         && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'pendingPhone', 'phoneNumber', 'phoneVerified', 'phoneVerifiedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 40;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Searchable public profiles deliberately contain no email addresses.
+    match /publicProfiles/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid', 'displayName', 'searchName', 'createdAt'])
+        && request.resource.data.uid == userId
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
         && request.resource.data.displayName.size() <= 40
-        && (!('photoURL' in request.resource.data)
-          || (request.resource.data.photoURL is string
-            && request.resource.data.photoURL.size() <= 120000));
-
+        && request.resource.data.searchName == request.resource.data.displayName.lower();
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'searchName'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.searchName == request.resource.data.displayName.lower();
       allow delete: if signedIn() && request.auth.uid == userId;
     }
 
     match /conversations/{conversationId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly([
-          'participants', 'participantNames', 'createdAt', 'lastMessage', 'updatedAt'
-        ])
+        && request.resource.data.keys().hasOnly(['participants', 'participantNames', 'createdAt', 'lastMessage', 'updatedAt'])
         && request.resource.data.participants is list
         && request.resource.data.participants.size() == 2
         && request.resource.data.participants.toSet().size() == 2
@@ -52,34 +60,26 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.lastMessage == '';
-
-      allow read: if signedIn()
-        && request.auth.uid in resource.data.participants;
-
-      // sendMessage() updates only these summary fields after creating a message.
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
       allow update: if signedIn()
         && request.auth.uid in resource.data.participants
         && request.resource.data.participants == resource.data.participants
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['lastMessage', 'lastSenderId', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'lastSenderId', 'updatedAt'])
         && request.resource.data.lastMessage is string
         && request.resource.data.lastMessage.size() <= 2000
         && request.resource.data.lastSenderId == request.auth.uid
         && request.resource.data.updatedAt is timestamp;
-
       allow delete: if false;
 
       match /messages/{messageId} {
-        allow read: if isConversationParticipant(conversationId);
-
-        allow create: if isConversationParticipant(conversationId)
+        allow read: if isParticipant(conversationId);
+        allow create: if isParticipant(conversationId)
           && request.resource.data.keys().hasOnly(['text', 'senderId', 'createdAt'])
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
           && request.resource.data.createdAt is timestamp;
-
         allow update, delete: if false;
       }
     }

@@ -1,8 +1,8 @@
 import { auth, db } from "./firebase.js";
-import { register, login, logout } from "./auth.js";
+import { register, login, logout, sendPhoneCode, verifyPhoneCode } from "./auth.js";
 import { findUsers, ensureConversation, listenConversations, listenMessages, sendMessage, getOtherUser } from "./chat.js";
 import { onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const authView = $("authView"), chatView = $("chatView");
@@ -30,6 +30,9 @@ function setMode(next) {
   $("nameLabel").classList.toggle("hidden", mode === "login");
   $("displayName").classList.toggle("hidden", mode === "login");
   $("displayName").required = mode === "signup";
+  $("phoneLabel").classList.toggle("hidden", mode === "login");
+  $("phoneNumber").classList.toggle("hidden", mode === "login");
+  $("phoneNumber").required = mode === "signup";
   $("authSubmit").textContent = mode === "login" ? "Log in" : "Create account";
   $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
   $("authMessage").textContent = "";
@@ -39,20 +42,45 @@ $("signupTab").addEventListener("click", () => setMode("signup"));
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault(); $("authSubmit").disabled = true; $("authMessage").textContent = "";
   try {
-    if (mode === "signup") await register($("email").value, $("password").value, $("displayName").value.trim());
+    if (mode === "signup") await register($("email").value, $("password").value, $("displayName").value.trim(), $("phoneNumber").value);
     else await login($("email").value, $("password").value);
   } catch (error) { $("authMessage").textContent = showError(error); }
   finally { $("authSubmit").disabled = false; }
 });
 
-onAuthStateChanged(auth, user => {
+async function showPhoneVerification(user) {
+  authView.classList.remove("hidden"); chatView.classList.add("hidden");
+  $("authForm").classList.add("hidden"); $("loginTab").classList.add("hidden"); $("signupTab").classList.add("hidden");
+  $("phoneVerifyPanel").classList.remove("hidden");
+  const profile = await getDoc(doc(db, "users", user.uid));
+  const pendingPhone = profile.exists() ? profile.data().pendingPhone : "";
+  $("phoneMessage").textContent = pendingPhone ? "Verify " + pendingPhone + " to finish creating your account." : "This account needs a verified phone number before using Xentro.";
+  $("sendPhoneCode").onclick = async () => {
+    $("sendPhoneCode").disabled = true;
+    try { if (!pendingPhone) throw new Error("No phone number is saved for this account. Contact support to add one."); await sendPhoneCode(pendingPhone); $("phoneMessage").textContent = "Code sent. Check your SMS messages."; }
+    catch (error) { $("phoneMessage").textContent = showError(error); }
+    finally { $("sendPhoneCode").disabled = false; }
+  };
+  $("verifyPhoneCode").onclick = async () => {
+    $("verifyPhoneCode").disabled = true;
+    try { await verifyPhoneCode($("phoneCode").value); $("phoneMessage").textContent = "Phone verified. Loading Xentro…"; }
+    catch (error) { $("phoneMessage").textContent = showError(error); }
+    finally { $("verifyPhoneCode").disabled = false; }
+  };
+}
+$("cancelPhoneVerify").addEventListener("click", logout);
+onAuthStateChanged(auth, async user => {
   if (user) {
+    if (!user.phoneNumber) { await showPhoneVerification(user); return; }
+    $("authForm").classList.remove("hidden"); $("loginTab").classList.remove("hidden"); $("signupTab").classList.remove("hidden"); $("phoneVerifyPanel").classList.add("hidden");
     authView.classList.add("hidden"); chatView.classList.remove("hidden");
     $("profileEmail").textContent = user.email;
     $("profileName").value = user.displayName || "";
     $("profileButton").textContent = (user.displayName || user.email || "U")[0].toUpperCase();
     startInbox();
   } else {
+    $("authForm").classList.remove("hidden"); $("loginTab").classList.remove("hidden"); $("signupTab").classList.remove("hidden"); $("phoneVerifyPanel").classList.add("hidden");
+    setMode("login");
     if (stopConversations) { stopConversations(); stopConversations = null; }
     if (stopMessages) { stopMessages(); stopMessages = null; }
     chatView.classList.add("hidden"); authView.classList.remove("hidden");

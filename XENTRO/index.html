@@ -36,6 +36,8 @@
         </form>
         <section id="phoneVerifyPanel" class="hidden" aria-live="polite">
           <h2>Verify your phone</h2><p class="muted">Enter the SMS code sent to your phone number.</p>
+          <label for="verifyPhoneNumber">Phone number with country code</label>
+          <input id="verifyPhoneNumber" type="tel" inputmode="tel" placeholder="+2348012345678" autocomplete="tel">
           <div id="recaptcha-container"></div>
           <button class="primary-btn full" id="sendPhoneCode" type="button">Send verification code</button>
           <label for="phoneCode">SMS verification code</label><input id="phoneCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">

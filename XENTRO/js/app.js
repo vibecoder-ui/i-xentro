@@ -54,10 +54,16 @@ async function showPhoneVerification(user) {
   $("phoneVerifyPanel").classList.remove("hidden");
   const profile = await getDoc(doc(db, "users", user.uid));
   const pendingPhone = profile.exists() ? profile.data().pendingPhone : "";
-  $("phoneMessage").textContent = pendingPhone ? "Verify " + pendingPhone + " to finish creating your account." : "This account needs a verified phone number before using Xentro.";
+  $("verifyPhoneNumber").value = pendingPhone || "";
+  $("phoneMessage").textContent = pendingPhone ? "Verify " + pendingPhone + " to finish creating your account." : "Enter your phone number to secure your account.";
   $("sendPhoneCode").onclick = async () => {
     $("sendPhoneCode").disabled = true;
-    try { if (!pendingPhone) throw new Error("No phone number is saved for this account. Contact support to add one."); await sendPhoneCode(pendingPhone); $("phoneMessage").textContent = "Code sent. Check your SMS messages."; }
+    try {
+      const phone = $("verifyPhoneNumber").value.trim();
+      if (!phone) throw new Error("Enter your phone number with country code.");
+      await setDoc(doc(db, "users", user.uid), { pendingPhone: phone }, { merge: true });
+      await sendPhoneCode(phone);
+      $("phoneMessage").textContent = "Code sent. Check your SMS messages.";
     catch (error) { $("phoneMessage").textContent = showError(error); }
     finally { $("sendPhoneCode").disabled = false; }
   };
